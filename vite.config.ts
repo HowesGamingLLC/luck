@@ -2,6 +2,7 @@ import { defineConfig, Plugin } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { createServer } from "./server";
+import { ensureDefaultAdminAccount } from "./server/routes/auth";
 import { webSocketService } from "./server/services/WebSocketService";
 
 // https://vitejs.dev/config/
@@ -41,6 +42,10 @@ function expressPlugin(): Plugin {
         webSocketService.initialize(server.httpServer as any);
         console.log("[Vite Plugin] WebSocket service initialized");
       }
+
+      void ensureDefaultAdminAccount().catch((error) => {
+        console.error("[Vite Plugin] Failed to seed default admin account:", error);
+      });
 
       return () => {
         // Cleanup on server close
