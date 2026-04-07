@@ -106,15 +106,18 @@ export function IframeSlotGame({
       return;
     }
 
+    const launchCurrency =
+      game.providerId === "idevgames" ? CurrencyType.GC : currency;
+
     // Check balance for minimum bet
-    const minBet = currency === CurrencyType.GC ? game.minBet : 0.01;
+    const minBet = launchCurrency === CurrencyType.GC ? game.minBet : 0.01;
     const userBalance =
-      currency === CurrencyType.GC
+      launchCurrency === CurrencyType.GC
         ? user.balance?.goldCoins || 0
         : user.balance?.sweepCoins || 0;
 
     if (userBalance < minBet) {
-      setError(`Insufficient ${currency} balance. Minimum bet: ${minBet}`);
+      setError(`Insufficient ${launchCurrency} balance. Minimum bet: ${minBet}`);
       return;
     }
 
@@ -122,11 +125,12 @@ export function IframeSlotGame({
     setError(null);
 
     try {
+
       const launchParams = {
         gameId: game.id,
         providerId: game.providerId,
         playerId: user.id,
-        currency: currency,
+        currency: launchCurrency,
         mode: mode,
         language: "en",
         returnUrl: window.location.href,
@@ -141,11 +145,11 @@ export function IframeSlotGame({
         body: JSON.stringify(launchParams),
       });
 
-      if (!response.ok) {
-        throw new Error(`Launch failed: ${response.status}`);
-      }
-
       const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || `Launch failed: ${response.status}`);
+      }
 
       if (data.success && data.iframeUrl) {
         const session: GameSession = {

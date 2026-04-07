@@ -27,9 +27,9 @@ async function upsertAdminUser(params: {
   });
   if (listErr) throw listErr;
 
-  let userId = existingUsers.users.find(
-    (user) => user.email?.toLowerCase() === normalizedEmail,
-  )?.id;
+  let userId = (existingUsers.users as Array<{ id: string; email?: string }>)
+    .find((user) => user.email?.toLowerCase() === normalizedEmail)
+    ?.id;
 
   if (!userId) {
     const { data: userRes, error: createErr } =

@@ -226,7 +226,14 @@ export const launchGame: RequestHandler = async (req, res) => {
       });
     }
 
-    if (!provider.supportsCurrency(currency)) {
+    const launchCurrency =
+      provider.supportsCurrency(currency) ||
+      currency !== "SC" ||
+      provider.supportsCurrency("SC")
+        ? currency
+        : "GC";
+
+    if (!provider.supportsCurrency(launchCurrency)) {
       return res.status(400).json({
         success: false,
         error: `Provider does not support ${currency} currency`,
@@ -239,7 +246,7 @@ export const launchGame: RequestHandler = async (req, res) => {
     const launchParams: GameLaunchParams = {
       gameId,
       playerId,
-      currency,
+      currency: launchCurrency,
       mode: mode || "real",
       language: language || "en",
       returnUrl: returnUrl || req.headers.referer,
@@ -255,7 +262,7 @@ export const launchGame: RequestHandler = async (req, res) => {
         playerId,
         gameId,
         providerId,
-        currency,
+        currency: launchCurrency,
         mode: launchParams.mode,
         startTime: Date.now(),
         isActive: true,
