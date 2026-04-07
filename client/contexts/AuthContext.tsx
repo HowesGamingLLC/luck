@@ -55,13 +55,12 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 const PROFILES_TABLE = "profiles";
 
-// Dev fallback credentials (only used when Supabase is not configured)
-const DEV_ADMIN_EMAIL = import.meta.env.VITE_DEV_ADMIN_EMAIL as
-  | string
-  | undefined;
-const DEV_ADMIN_PASSWORD = import.meta.env.VITE_DEV_ADMIN_PASSWORD as
-  | string
-  | undefined;
+// Dev fallback credentials (used when Supabase is not configured or auth falls back)
+const DEV_ADMIN_EMAIL =
+  (import.meta.env.VITE_DEV_ADMIN_EMAIL as string | undefined) ??
+  "coinkrazy26@gmail.com";
+const DEV_ADMIN_PASSWORD =
+  (import.meta.env.VITE_DEV_ADMIN_PASSWORD as string | undefined) ?? "admin123";
 
 function mapProfileRowToUser(row: any): User {
   return {
